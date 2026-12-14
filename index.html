@@ -10,66 +10,179 @@
   <link rel="stylesheet" href="https://cloudflare.com">
   <style>
     :root {
-      --bg-dark: #090913;
-      --bg-card: rgba(20, 20, 38, 0.65);
-      --bg-card-hover: rgba(30, 30, 56, 0.85);
-      --primary: #8b5cf6;
-      --secondary: #06b6d4;
-      --accent: #ec4899;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(139, 92, 246, 0.22);
-      --glow: 0 0 35px rgba(139, 92, 246, 0.25);
+      --bg: #060611;
+      --glass: rgba(255, 255, 255, 0.045);
+      --glass-hover: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-glow: rgba(167, 139, 250, 0.55);
+      --primary: #a78bfa;
+      --secondary: #38bdf8;
+      --pink: #f472b6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
+      background: var(--bg);
+      color: var(--text);
       line-height: 1.65;
       overflow-x: hidden;
-      position: relative;
     }
 
-    /* Animated Aurora Background */
-    .aurora {
+    #star-canvas {
       position: fixed;
       inset: 0;
-      z-index: -1;
-      overflow: hidden;
+      z-index: -2;
       pointer-events: none;
     }
-    .aurora-blob {
-      position: absolute;
+
+    .aurora-glow {
+      position: fixed;
+      width: 520px; height: 520px;
       border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.45;
-      animation: drift 16s infinite alternate ease-in-out;
+      filter: blur(135px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.36;
     }
-    .blob-1 { width: 450px; height: 450px; background: #6d28d9; top: -100px; left: -100px; }
-    .blob-2 { width: 400px; height: 400px; background: #0891b2; bottom: 10%; right: -80px; animation-delay: -5s; }
-    .blob-3 { width: 320px; height: 320px; background: #be185d; top: 45%; left: 35%; opacity: 0.25; animation-delay: -9s; }
+    .g1 { background: #7c3aed; top: -140px; left: -120px; }
+    .g2 { background: #0284c7; bottom: -120px; right: -100px; }
 
-    @keyframes drift {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(45px, 35px) scale(1.12); }
+    /* ================= INTRO WELCOME SCREEN ================= */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, rgba(16, 14, 38, 0.72) 0%, rgba(6, 6, 17, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s;
     }
 
-    /* Floating Glass Navbar */
+    #intro-screen.hide {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      max-width: 760px;
+      width: 100%;
+      text-align: center;
+      padding: 54px 36px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(167, 139, 250, 0.06);
+      animation: floatUp 0.9s ease forwards;
+    }
+
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .intro-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 20px;
+      border-radius: 50px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #ddd6fe;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .intro-card h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.1rem);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.12;
+      margin-bottom: 14px;
+      background: linear-gradient(to right, #ffffff 15%, #c4b5fd 55%, #7dd3fc 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-sub {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+      font-weight: 600;
+      color: var(--secondary);
+      min-height: 36px;
+      margin-bottom: 18px;
+    }
+
+    .intro-desc {
+      max-width: 580px;
+      margin: 0 auto 34px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .enter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 17px 38px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5, #0284c7);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 15px 38px rgba(124, 58, 237, 0.45);
+      transition: all 0.35s ease;
+    }
+
+    .enter-btn:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 22px 48px rgba(56, 189, 248, 0.5);
+    }
+
+    .enter-btn i { transition: transform 0.3s ease; }
+    .enter-btn:hover i { transform: translateX(5px); }
+
+    /* ================= MAIN PORTFOLIO CONTENT ================= */
+    #main-portfolio {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+    }
+
+    #main-portfolio.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Navbar */
     .nav-wrap {
       position: sticky;
-      top: 18px;
+      top: 16px;
       z-index: 100;
       padding: 0 20px;
     }
     nav {
-      max-width: 1120px;
+      max-width: 1100px;
       margin: 0 auto;
       padding: 14px 28px;
-      background: rgba(15, 15, 30, 0.72);
-      backdrop-filter: blur(20px);
+      background: rgba(12, 12, 26, 0.68);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border);
       border-radius: 100px;
       display: flex;
@@ -81,767 +194,626 @@
       font-family: 'Outfit', sans-serif;
       font-weight: 800;
       font-size: 1.35rem;
-      background: linear-gradient(135deg, #fff, #c4b5fd);
+      background: linear-gradient(135deg, #fff, var(--primary), var(--secondary));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      letter-spacing: -0.5px;
+      cursor: pointer;
     }
-    .nav-links {
-      display: flex;
-      gap: 26px;
-      list-style: none;
-    }
+    .nav-links { display: flex; gap: 24px; list-style: none; align-items: center; }
     .nav-links a {
       text-decoration: none;
-      color: var(--text-muted);
+      color: var(--muted);
       font-weight: 600;
       font-size: 0.9rem;
-      transition: all 0.25s;
+      transition: 0.25s;
     }
-    .nav-links a:hover { color: #fff; text-shadow: 0 0 12px rgba(139, 92, 246, 0.8); }
+    .nav-links a:hover { color: #fff; text-shadow: 0 0 12px var(--primary); }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 
-    /* Hero Section */
-    .hero {
-      padding: 95px 0 65px;
-      text-align: center;
-    }
-    .status-pill {
+    /* Main Hero Header */
+    .hero { padding: 75px 0 45px; text-align: center; }
+    .pill-badge {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      background: rgba(139, 92, 246, 0.14);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      color: #ddd6fe;
       padding: 8px 20px;
       border-radius: 50px;
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      color: #ddd6fe;
       font-size: 0.85rem;
       font-weight: 600;
-      margin-bottom: 26px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
     }
-    .dot {
+    .pulse-dot {
       width: 8px; height: 8px;
-      background: #10b981;
       border-radius: 50%;
+      background: #10b981;
       box-shadow: 0 0 10px #10b981;
-      animation: pulse 1.8s infinite;
+      animation: pulse 1.6s infinite;
     }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    .hero h1 {
+    .hero h2 {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-size: clamp(2.1rem, 4.5vw, 3.3rem);
       font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: -1.5px;
-      margin-bottom: 18px;
-      background: linear-gradient(to right, #ffffff 20%, #c4b5fd 55%, #67e8f9 90%);
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+      background: linear-gradient(to right, #ffffff 20%, #c4b5fd 60%, #7dd3fc 95%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
-    .typing-wrap {
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
-      font-weight: 600;
-      color: #38bdf8;
-      min-height: 38px;
-      margin-bottom: 22px;
-    }
-    .cursor {
-      display: inline-block;
-      width: 2px;
-      background: #38bdf8;
-      animation: blink 0.8s infinite;
-    }
-    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
-
     .hero p {
-      max-width: 680px;
-      margin: 0 auto 38px;
-      color: var(--text-muted);
-      font-size: 1.05rem;
+      max-width: 670px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 1.02rem;
     }
 
-    .hero-btns {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+    .hero-btns { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 15px 30px;
+      padding: 14px 28px;
       border-radius: 14px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       text-decoration: none;
       transition: all 0.3s ease;
       cursor: pointer;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--primary), #6366f1, var(--secondary));
+      background: linear-gradient(135deg, #7c3aed, #4f46e5, #0284c7);
       color: #fff;
       border: none;
-      box-shadow: 0 12px 30px rgba(139, 92, 246, 0.35);
+      box-shadow: 0 12px 30px rgba(124, 58, 237, 0.35);
     }
     .btn-primary:hover {
       transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 18px 40px rgba(139, 92, 246, 0.55);
+      box-shadow: 0 18px 40px rgba(124, 58, 237, 0.55);
     }
     .btn-glass {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--glass);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
     }
     .btn-glass:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: var(--glass-hover);
       border-color: var(--secondary);
       transform: translateY(-3px);
     }
 
-    /* Bento Stats */
-    .bento-stats {
+    /* Animated Counter Bento */
+    .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 18px;
-      margin: 20px 0 80px;
+      margin: 20px 0 70px;
     }
-    .stat-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px 22px;
-      text-align: center;
-      transition: all 0.3s ease;
+      border-radius: 24px;
+      padding: 30px;
+      transition: transform 0.25s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
     }
-    .stat-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--primary);
-      box-shadow: var(--glow);
+    .glass-card:hover {
+      background: var(--glass-hover);
+      border-color: var(--border-glow);
+      box-shadow: 0 18px 45px rgba(124, 58, 237, 0.2);
     }
-    .stat-card h3 {
+    .stat-item { text-align: center; padding: 28px 20px; }
+    .stat-num {
       font-family: 'Outfit', sans-serif;
-      font-size: 2.1rem;
+      font-size: 2.2rem;
       font-weight: 800;
-      background: linear-gradient(135deg, #c4b5fd, #38bdf8);
+      background: linear-gradient(135deg, #ddd6fe, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 6px;
     }
-    .stat-card p { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+    .stat-label { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
 
     /* Sections */
-    section { padding: 60px 0; }
-    .sec-head { margin-bottom: 38px; }
+    section { padding: 50px 0; }
     .sec-tag {
-      display: inline-block;
       font-size: 0.8rem;
       font-weight: 700;
-      text-transform: uppercase;
       letter-spacing: 1.5px;
+      text-transform: uppercase;
       color: var(--secondary);
+      display: block;
       margin-bottom: 6px;
     }
     .sec-title {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+      font-size: clamp(1.8rem, 3.5vw, 2.35rem);
       font-weight: 800;
-      color: #fff;
+      margin-bottom: 32px;
     }
 
-    .glass-box {
-      background: var(--bg-card);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 32px;
-      transition: all 0.35s ease;
-    }
-    .glass-box:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(139, 92, 246, 0.45);
-      transform: translateY(-5px);
-      box-shadow: var(--glow);
-    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
 
-    /* Skills Bento */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 22px;
-    }
     .skill-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
+      display: flex; align-items: center; gap: 12px;
+      font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700;
       margin-bottom: 18px;
-      color: #e2e8f0;
     }
-    .skill-icon {
-      width: 40px; height: 40px;
-      border-radius: 12px;
-      background: rgba(139, 92, 246, 0.18);
-      color: #c4b5fd;
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
+    .icon-box {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(167, 139, 250, 0.15); color: var(--primary);
+      display: grid; place-items: center;
     }
     .tags { display: flex; flex-wrap: wrap; gap: 10px; }
     .tag {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
-      padding: 8px 15px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      transition: all 0.25s;
+      padding: 7px 14px; border-radius: 10px;
+      font-size: 0.86rem; font-weight: 600; color: #e2e8f0;
+      transition: 0.25s;
     }
-    .tag:hover {
-      background: rgba(139, 92, 246, 0.25);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .tag:hover { background: rgba(167, 139, 250, 0.22); border-color: var(--primary); }
 
-    /* Projects Grid */
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 24px;
-    }
-    .proj-badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 20px;
-      background: rgba(6, 182, 212, 0.15);
-      color: #67e8f9;
-      border: 1px solid rgba(6, 182, 212, 0.3);
+    .proj-tag {
+      display: inline-block; font-size: 0.76rem; font-weight: 700;
+      padding: 5px 12px; border-radius: 20px;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
       margin-bottom: 14px;
     }
-    .proj-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: #fff;
-    }
-    .proj-desc {
-      color: var(--text-muted);
-      font-size: 0.94rem;
-      margin-bottom: 20px;
-    }
-    .proj-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 18px;
-      padding-top: 16px;
+    .proj-title { font-family: 'Outfit', sans-serif; font-size: 1.28rem; font-weight: 700; margin-bottom: 10px; }
+    .proj-desc { color: var(--muted); font-size: 0.94rem; margin-bottom: 18px; }
+    .proj-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 18px; padding-top: 16px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
     .link-btn {
-      background: none;
-      border: none;
-      color: #c4b5fd;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      transition: color 0.2s;
+      background: none; border: none; color: #c4b5fd;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; transition: 0.2s;
     }
-    .link-btn:hover { color: #38bdf8; }
+    .link-btn:hover { color: var(--secondary); }
 
     /* Timeline & Certs */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 24px;
-    }
-    .timeline {
-      position: relative;
-      padding-left: 24px;
-      border-left: 2px solid rgba(139, 92, 246, 0.4);
-    }
-    .t-item { position: relative; margin-bottom: 26px; }
+    .timeline { padding-left: 22px; border-left: 2px solid rgba(167, 139, 250, 0.35); }
+    .t-item { position: relative; margin-bottom: 24px; }
     .t-item:last-child { margin-bottom: 0; }
     .t-item::before {
-      content: '';
-      position: absolute;
-      left: -31px; top: 5px;
-      width: 12px; height: 12px;
-      border-radius: 50%;
-      background: var(--secondary);
-      box-shadow: 0 0 12px var(--secondary);
+      content: ''; position: absolute; left: -29px; top: 5px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--secondary); box-shadow: 0 0 12px var(--secondary);
     }
-    .t-year { font-size: 0.82rem; font-weight: 700; color: #38bdf8; margin-bottom: 3px; }
-    .t-role { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700; color: #fff; }
-    .t-org { font-size: 0.92rem; color: var(--text-muted); }
+    .t-year { font-size: 0.82rem; font-weight: 700; color: var(--secondary); }
+    .t-role { font-family: 'Outfit', sans-serif; font-size: 1.08rem; font-weight: 700; }
+    .t-org { font-size: 0.92rem; color: var(--muted); }
 
-    .cert-ul { list-style: none; display: grid; gap: 16px; }
+    .cert-ul { list-style: none; display: grid; gap: 14px; }
     .cert-ul li {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
+      display: flex; gap: 12px; align-items: flex-start;
       background: rgba(255, 255, 255, 0.03);
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.93rem;
+      padding: 13px 15px; border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.92rem;
     }
-    .cert-ul i { color: #f472b6; font-size: 1.1rem; margin-top: 3px; }
+    .cert-ul i { color: var(--pink); margin-top: 3px; }
 
-    /* Modal Popup */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 5, 15, 0.82);
-      backdrop-filter: blur(10px);
-      display: none;
-      place-items: center;
-      z-index: 999;
-      padding: 20px;
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(4, 4, 12, 0.82);
+      backdrop-filter: blur(12px); display: none; place-items: center;
+      z-index: 999; padding: 20px;
     }
-    .modal-overlay.active { display: grid; }
-    .modal-box {
-      background: #13132b;
-      border: 1px solid var(--primary);
-      border-radius: 24px;
-      max-width: 580px;
-      width: 100%;
-      padding: 34px;
-      position: relative;
+    .modal-bg.active { display: grid; }
+    .modal-card {
+      background: #111126; border: 1px solid var(--primary);
+      border-radius: 24px; max-width: 560px; width: 100%;
+      padding: 32px; position: relative;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-      animation: pop 0.25s ease;
     }
-    @keyframes pop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    .close-modal {
-      position: absolute;
-      top: 20px; right: 22px;
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: #fff;
-      width: 34px; height: 34px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 1rem;
+    .close-btn {
+      position: absolute; top: 18px; right: 20px;
+      background: rgba(255, 255, 255, 0.08); border: none;
+      color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
     }
-    .modal-box h3 { font-family: 'Outfit', sans-serif; font-size: 1.5rem; margin-bottom: 12px; color: #fff; }
-    .modal-box ul { margin: 14px 0 22px 20px; color: var(--text-muted); font-size: 0.95rem; }
-    .modal-box li { margin-bottom: 8px; }
+    .modal-card ul { margin: 14px 0 22px 20px; color: var(--muted); font-size: 0.94rem; }
+    .modal-card li { margin-bottom: 8px; }
 
-    /* Footer */
     footer {
-      margin-top: 70px;
-      padding: 60px 24px 40px;
-      background: linear-gradient(180deg, rgba(15, 15, 32, 0.4) 0%, #05050b 100%);
-      border-top: 1px solid var(--border);
-      text-align: center;
+      margin-top: 70px; padding: 55px 24px 38px;
+      background: linear-gradient(180deg, rgba(12, 12, 26, 0.3), #04040a);
+      border-top: 1px solid var(--border); text-align: center;
     }
-    footer h2 { font-family: 'Outfit', sans-serif; font-size: 2rem; margin-bottom: 10px; }
-    footer p { color: var(--text-muted); margin-bottom: 28px; }
-    .social-row {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 32px;
+    .socials { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 24px 0 28px; }
+    .soc-link {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 12px 22px; border-radius: 14px;
+      background: var(--glass); border: 1px solid var(--border);
+      color: #fff; text-decoration: none; font-weight: 600; transition: 0.3s;
     }
-    .social-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 24px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 600;
-      transition: all 0.3s;
-    }
-    .social-pill:hover {
-      background: var(--primary);
-      border-color: var(--primary);
-      transform: translateY(-3px);
-    }
-    .copy { font-size: 0.85rem; color: #64748b; }
+    .soc-link:hover { background: #7c3aed; border-color: #7c3aed; transform: translateY(-3px); }
+    .cursor { display: inline-block; animation: blink 0.8s infinite; }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
 
     @media (max-width: 768px) {
       .nav-links { display: none; }
-      .hero { padding: 65px 0 40px; }
+      .intro-card { padding: 38px 22px; }
     }
   </style>
 </head>
 <body>
+  <canvas id="star-canvas"></canvas>
+  <div class="aurora-glow g1"></div>
+  <div class="aurora-glow g2"></div>
 
-  <div class="aurora">
-    <div class="aurora-blob blob-1"></div>
-    <div class="aurora-blob blob-2"></div>
-    <div class="aurora-blob blob-3"></div>
-  </div>
-
-  <div class="nav-wrap">
-    <nav>
-      <div class="logo">Sanjitha.C</div>
-      <ul class="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#education">Journey</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-  </div>
-
-  <div class="container">
-    <!-- Hero -->
-    <header class="hero">
-      <div class="status-pill">
-        <span class="dot"></span> Open to Software & Full-Stack Internships
-      </div>
+  <!-- STEP 1: WELCOME INTRO GATE -->
+  <div id="intro-screen">
+    <div class="intro-card">
+      <div class="intro-tag"><span class="pulse-dot"></span> Welcome to My Digital Space</div>
       <h1>Sanjitha Chandrasekaran</h1>
-      <div class="typing-wrap">
-        <span id="typed-text"></span><span class="cursor">|</span>
-      </div>
-      <p>
-        MCA Student at <strong>SASTRA Deemed University</strong> & <strong>Bharathidasan University 4th Rank Holder in BCA (9.22 CGPA)</strong>. Passionate about building scalable web applications with Python, Flask, and Java Full Stack.
+      <div class="intro-sub"><span id="intro-typed"></span><span class="cursor">|</span></div>
+      <p class="intro-desc">
+        <strong>Bharathidasan University 4th Rank Holder in BCA (9.22 CGPA)</strong> &amp; MCA Student at <strong>SASTRA Deemed University</strong>. Crafting clean, scalable software solutions with Python, Flask, and Java.
       </p>
-      <div class="hero-btns">
-        <a href="#projects" class="btn btn-primary"><i class="fas fa-rocket"></i> View My Work</a>
-        <a href="Sanjitha_Chandrasekaran_Resume.pdf" download class="btn btn-glass"><i class="fas fa-file-arrow-down"></i> Download Resume</a>
-      </div>
-    </header>
+      <button class="enter-btn" onclick="enterPortfolio()">
+        <span>Explore My Portfolio &amp; Projects</span>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
 
-    <!-- Bento Highlights -->
-    <div class="bento-stats">
-      <div class="stat-card">
-        <h3>4th Rank</h3>
-        <p>Bharathidasan University (BCA)</p>
-      </div>
-      <div class="stat-card">
-        <h3>9.22 CGPA</h3>
-        <p>Undergraduate Excellence</p>
-      </div>
-      <div class="stat-card">
-        <h3>MCA '28</h3>
-        <p>SASTRA Deemed University</p>
-      </div>
-      <div class="stat-card">
-        <h3>5+ Projects</h3>
-        <p>Full-Stack, Java & Python</p>
-      </div>
+  <!-- STEP 2: MAIN PORTFOLIO PAGE -->
+  <div id="main-portfolio">
+    <div class="nav-wrap">
+      <nav>
+        <div class="logo" onclick="showIntro()">Sanjitha.C</div>
+        <ul class="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#projects">Repositories</a></li>
+          <li><a href="#education">Journey</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
     </div>
 
-    <!-- About -->
-    <section id="about">
-      <div class="sec-head">
-        <span class="sec-tag">01 // Introduction</span>
+    <div class="container">
+      <!-- Top Summary Header -->
+      <header class="hero">
+        <div class="pill-badge"><span class="pulse-dot"></span> Open to Software &amp; Full-Stack Internships</div>
+        <h2>Building Practical &amp; Scalable Software</h2>
+        <p>
+          Passionate Computer Applications postgraduate specializing in Python, Flask, Core Java, and SQL—turning real-world ideas into structured, reliable web applications.
+        </p>
+        <div class="hero-btns">
+          <a href="#projects" class="btn btn-primary"><i class="fab fa-github"></i> View My Repositories</a>
+          <a href="Sanjitha_Chandrasekaran_Resume.pdf" download class="btn btn-glass"><i class="fas fa-download"></i> Download Resume</a>
+        </div>
+      </header>
+
+      <!-- Animated Counters -->
+      <div class="stats-grid">
+        <div class="glass-card stat-item tilt">
+          <div class="stat-num"><span class="counter" data-target="4" data-suffix="th Rank">0</span></div>
+          <div class="stat-label">Bharathidasan University (BCA)</div>
+        </div>
+        <div class="glass-card stat-item tilt">
+          <div class="stat-num"><span class="counter" data-target="9.22" data-decimals="2" data-suffix=" CGPA">0</span></div>
+          <div class="stat-label">Undergraduate Academic Score</div>
+        </div>
+        <div class="glass-card stat-item tilt">
+          <div class="stat-num"><span class="counter" data-target="2028" data-prefix="MCA '">0</span></div>
+          <div class="stat-label">SASTRA Deemed University</div>
+        </div>
+        <div class="glass-card stat-item tilt">
+          <div class="stat-num"><span class="counter" data-target="5" data-suffix="+">0</span></div>
+          <div class="stat-label">Technical Repositories</div>
+        </div>
+      </div>
+
+      <!-- About -->
+      <section id="about">
+        <span class="sec-tag">01 // About Me</span>
         <h2 class="sec-title">Curiosity Meets Clean Engineering.</h2>
-      </div>
-      <div class="glass-box">
-        <p style="margin-bottom: 14px; color: #e2e8f0; font-size: 1.02rem;">
-          I'm <strong>Sanjitha Chandrasekaran</strong>, a postgraduate Computer Applications student at <strong>SASTRA Deemed University, Thanjavur</strong>. With a strong foundation in programming and database architecture, I love building software that solves practical, everyday challenges.
-        </p>
-        <p style="color: var(--text-muted); font-size: 0.98rem;">
-          From securing the <strong>4th University Rank in BCA</strong> to developing a full-stack QR-based Smart Attendance System using Python and Flask, my focus is on writing clean, structured code and continuously expanding my expertise in Full-Stack Web Development.
-        </p>
-      </div>
-    </section>
-
-    <!-- Skills -->
-    <section id="skills">
-      <div class="sec-head">
-        <span class="sec-tag">02 // Capabilities</span>
-        <h2 class="sec-title">Technical Arsenal.</h2>
-      </div>
-      <div class="skills-grid">
-        <div class="glass-box">
-          <div class="skill-head">
-            <div class="skill-icon"><i class="fas fa-code"></i></div>
-            <span>Programming Languages</span>
-          </div>
-          <div class="tags">
-            <span class="tag">Python</span>
-            <span class="tag">Java</span>
-            <span class="tag">C Programming</span>
-          </div>
-        </div>
-
-        <div class="glass-box">
-          <div class="skill-head">
-            <div class="skill-icon"><i class="fas fa-layer-group"></i></div>
-            <span>Web & Backend Stack</span>
-          </div>
-          <div class="tags">
-            <span class="tag">Flask</span>
-            <span class="tag">HTML5</span>
-            <span class="tag">CSS3</span>
-            <span class="tag">JavaScript</span>
-          </div>
-        </div>
-
-        <div class="glass-box">
-          <div class="skill-head">
-            <div class="skill-icon"><i class="fas fa-database"></i></div>
-            <span>Databases & Version Control</span>
-          </div>
-          <div class="tags">
-            <span class="tag">SQL</span>
-            <span class="tag">SQLite</span>
-            <span class="tag">SQLAlchemy</span>
-            <span class="tag">DBMS</span>
-            <span class="tag">Git & GitHub</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Projects -->
-    <section id="projects">
-      <div class="sec-head">
-        <span class="sec-tag">03 // Featured Work</span>
-        <h2 class="sec-title">Turning Ideas Into Reality.</h2>
-      </div>
-      <div class="projects-grid">
-        <!-- Project 1 -->
-        <div class="glass-box">
-          <span class="proj-badge">Full-Stack Web App</span>
-          <h3 class="proj-title">Smart Attendance System (QR Attendance Pro)</h3>
-          <p class="proj-desc">
-            Automated student attendance web application powered by dynamic UUID QR codes, role-based dashboards (Admin, Teacher, Student), and SQLite integration.
+        <div class="glass-card tilt">
+          <p style="margin-bottom: 14px; font-size: 1.02rem;">
+            I am <strong>Sanjitha Chandrasekaran</strong>, a postgraduate MCA student at <strong>SASTRA Deemed University, Thanjavur</strong>. With a strong foundation in programming and database architecture, I enjoy designing software that solves practical problems cleanly.
           </p>
-          <div class="tags">
-            <span class="tag">Python</span>
-            <span class="tag">Flask</span>
-            <span class="tag">SQLite</span>
-            <span class="tag">Glassmorphism UI</span>
-          </div>
-          <div class="proj-actions">
-            <button class="link-btn" onclick="openModal('qr')"><i class="fas fa-eye"></i> View Details</button>
-            <a href="https://github.com" target="_blank" class="link-btn"><i class="fab fa-github"></i> GitHub Code →</a>
-          </div>
-        </div>
-
-        <!-- Project 2 -->
-        <div class="glass-box">
-          <span class="proj-badge">Core Java Application</span>
-          <h3 class="proj-title">Interactive Java Quiz System</h3>
-          <p class="proj-desc">
-            Console-based quiz application built using Core Java featuring structured question flow, Scanner input validation, and real-time score evaluation.
+          <p style="color: var(--muted); font-size: 0.98rem;">
+            Having earned the <strong>4th University Rank in BCA</strong> from Bharathidasan University, I have built full-stack web apps, Java console systems, and Python automation tools—all hosted openly on my GitHub.
           </p>
-          <div class="tags">
-            <span class="tag">Java</span>
-            <span class="tag">OOP</span>
-            <span class="tag">Control Logic</span>
+        </div>
+      </section>
+
+      <!-- Skills -->
+      <section id="skills">
+        <span class="sec-tag">02 // Technical Stack</span>
+        <h2 class="sec-title">Skills &amp; Technologies.</h2>
+        <div class="grid-3">
+          <div class="glass-card tilt">
+            <div class="skill-head"><div class="icon-box"><i class="fas fa-code"></i></div><span>Languages</span></div>
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">Java</span>
+              <span class="tag">C Programming</span>
+            </div>
           </div>
-          <div class="proj-actions">
-            <button class="link-btn" onclick="openModal('quiz')"><i class="fas fa-eye"></i> View Details</button>
-            <a href="https://github.com" target="_blank" class="link-btn"><i class="fab fa-github"></i> GitHub Code →</a>
+          <div class="glass-card tilt">
+            <div class="skill-head"><div class="icon-box"><i class="fas fa-layer-group"></i></div><span>Web &amp; Frameworks</span></div>
+            <div class="tags">
+              <span class="tag">Flask</span>
+              <span class="tag">HTML5</span>
+              <span class="tag">CSS3</span>
+              <span class="tag">JavaScript</span>
+            </div>
+          </div>
+          <div class="glass-card tilt">
+            <div class="skill-head"><div class="icon-box"><i class="fas fa-database"></i></div><span>Databases &amp; Tools</span></div>
+            <div class="tags">
+              <span class="tag">SQL</span>
+              <span class="tag">SQLite</span>
+              <span class="tag">SQLAlchemy</span>
+              <span class="tag">DBMS</span>
+              <span class="tag">GitHub</span>
+            </div>
           </div>
         </div>
+      </section>
 
-        <!-- Project 3 -->
-        <div class="glass-box">
-          <span class="proj-badge">Python Automation</span>
-          <h3 class="proj-title">Automating Employee Data</h3>
-          <p class="proj-desc">
-            Python-based automation workflow designed to organize, validate, and process employee records efficiently while reducing manual effort.
-          </p>
-          <div class="tags">
-            <span class="tag">Python</span>
-            <span class="tag">Automation</span>
-            <span class="tag">Data Processing</span>
+      <!-- Repositories / Projects -->
+      <section id="projects">
+        <span class="sec-tag">03 // GitHub Repositories</span>
+        <h2 class="sec-title">Featured Projects &amp; Code.</h2>
+        <div class="grid-2">
+          <div class="glass-card tilt">
+            <span class="proj-tag">Full-Stack Web App</span>
+            <h3 class="proj-title">Smart Attendance System (QR Attendance Pro)</h3>
+            <p class="proj-desc">Automated student attendance web app powered by dynamic UUID QR codes, role-based dashboards (Admin, Teacher, Student), and SQLite storage.</p>
+            <div class="tags">
+              <span class="tag">Python</span><span class="tag">Flask</span><span class="tag">SQLite</span>
+            </div>
+            <div class="proj-foot">
+              <button class="link-btn" onclick="openModal('qr')"><i class="fas fa-eye"></i> View Details</button>
+              <a href="https://github.com" target="_blank" class="link-btn"><i class="fab fa-github"></i> Open Repo →</a>
+            </div>
           </div>
-          <div class="proj-actions">
-            <button class="link-btn" onclick="openModal('emp')"><i class="fas fa-eye"></i> View Details</button>
-            <a href="https://github.com" target="_blank" class="link-btn"><i class="fab fa-github"></i> GitHub Code →</a>
+
+          <div class="glass-card tilt">
+            <span class="proj-tag">Core Java Application</span>
+            <h3 class="proj-title">Interactive Java Quiz System</h3>
+            <p class="proj-desc">Console-based quiz system built in Java featuring structured question flow, Scanner input handling, and real-time score calculation.</p>
+            <div class="tags">
+              <span class="tag">Java</span><span class="tag">OOP</span><span class="tag">Control Logic</span>
+            </div>
+            <div class="proj-foot">
+              <button class="link-btn" onclick="openModal('quiz')"><i class="fas fa-eye"></i> View Details</button>
+              <a href="https://github.com" target="_blank" class="link-btn"><i class="fab fa-github"></i> Open Repo →</a>
+            </div>
+          </div>
+
+          <div class="glass-card tilt">
+            <span class="proj-tag">Python Automation</span>
+            <h3 class="proj-title">Automating Employee Data</h3>
+            <p class="proj-desc">Python automation utility designed to organize, validate, and process employee records efficiently while reducing manual workload.</p>
+            <div class="tags">
+              <span class="tag">Python</span><span class="tag">Automation</span><span class="tag">Data Handling</span>
+            </div>
+            <div class="proj-foot">
+              <button class="link-btn" onclick="openModal('emp')"><i class="fas fa-eye"></i> View Details</button>
+              <a href="https://github.com" target="_blank" class="link-btn"><i class="fab fa-github"></i> Open Repo →</a>
+            </div>
+          </div>
+
+          <div class="glass-card tilt">
+            <span class="proj-tag">Frontend Web</span>
+            <h3 class="proj-title">Responsive Web Calculator</h3>
+            <p class="proj-desc">Browser-based arithmetic calculator built with semantic HTML5, modern CSS styling, and interactive JavaScript logic.</p>
+            <div class="tags">
+              <span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript</span>
+            </div>
+            <div class="proj-foot">
+              <button class="link-btn" onclick="openModal('calc')"><i class="fas fa-eye"></i> View Details</button>
+              <a href="https://github.com" target="_blank" class="link-btn"><i class="fab fa-github"></i> Open Repo →</a>
+            </div>
           </div>
         </div>
+      </section>
 
-        <!-- Project 4 -->
-        <div class="glass-box">
-          <span class="proj-badge">Frontend Web</span>
-          <h3 class="proj-title">Responsive Web Calculator</h3>
-          <p class="proj-desc">
-            Clean, browser-based arithmetic calculator engineered with semantic HTML5, modern CSS styling, and interactive JavaScript event handling.
-          </p>
-          <div class="tags">
-            <span class="tag">HTML5</span>
-            <span class="tag">CSS3</span>
-            <span class="tag">JavaScript</span>
-          </div>
-          <div class="proj-actions">
-            <button class="link-btn" onclick="openModal('calc')"><i class="fas fa-eye"></i> View Details</button>
-            <a href="https://github.com" target="_blank" class="link-btn"><i class="fab fa-github"></i> GitHub Code →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Education & Certifications -->
-    <section id="education">
-      <div class="sec-head">
+      <!-- Education & Certs -->
+      <section id="education">
         <span class="sec-tag">04 // Credentials</span>
-        <h2 class="sec-title">Academic Journey & Milestones.</h2>
-      </div>
-      <div class="grid-2">
-        <div class="glass-box">
-          <h3 style="font-family:'Outfit',sans-serif; margin-bottom:24px; color:#fff;"><i class="fas fa-graduation-cap" style="color:var(--secondary)"></i> Education</h3>
-          <div class="timeline">
-            <div class="t-item">
-              <div class="t-year">2026 – 2028 (Pursuing)</div>
-              <div class="t-role">Master of Computer Applications (MCA)</div>
-              <div class="t-org">SASTRA Deemed University, Thanjavur</div>
-            </div>
-            <div class="t-item">
-              <div class="t-year">2023 – 2026 • CGPA: 9.22 / 10</div>
-              <div class="t-role">Bachelor of Computer Applications (BCA)</div>
-              <div class="t-org">Bon Secours College for Women (Bharathidasan University 4th Rank)</div>
-            </div>
-            <div class="t-item">
-              <div class="t-year">2023 • 82%</div>
-              <div class="t-role">Higher Secondary Certificate (HSC)</div>
-              <div class="t-org">Kalyanasundaram Higher Secondary School, Thanjavur</div>
+        <h2 class="sec-title">Academic Journey &amp; Milestones.</h2>
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3 style="font-family:'Outfit',sans-serif; margin-bottom:22px;"><i class="fas fa-graduation-cap" style="color:var(--secondary)"></i> Education</h3>
+            <div class="timeline">
+              <div class="t-item">
+                <div class="t-year">2026 – 2028 (Pursuing)</div>
+                <div class="t-role">Master of Computer Applications (MCA)</div>
+                <div class="t-org">SASTRA Deemed University, Thanjavur</div>
+              </div>
+              <div class="t-item">
+                <div class="t-year">2023 – 2026 • CGPA: 9.22 / 10</div>
+                <div class="t-role">Bachelor of Computer Applications (BCA)</div>
+                <div class="t-org">Bon Secours College for Women (Bharathidasan University 4th Rank)</div>
+              </div>
+              <div class="t-item">
+                <div class="t-year">2023 • 82%</div>
+                <div class="t-role">Higher Secondary Certificate (HSC)</div>
+                <div class="t-org">Kalyanasundaram Higher Secondary School, Thanjavur</div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="glass-box">
-          <h3 style="font-family:'Outfit',sans-serif; margin-bottom:24px; color:#fff;"><i class="fas fa-award" style="color:var(--accent)"></i> Achievements & Certifications</h3>
-          <ul class="cert-ul">
-            <li><i class="fas fa-trophy"></i> <span><strong>University 4th Rank Holder in BCA</strong> — Bharathidasan University</span></li>
-            <li><i class="fas fa-certificate"></i> <span><strong>Java Full Stack Development</strong> — Chanakya Academy, Thanjavur (2026)</span></li>
-            <li><i class="fas fa-laptop-code"></i> <span><strong>Naan Mudhalvan Skill Development</strong> — Govt. of Tamil Nadu Initiative</span></li>
-            <li><i class="fas fa-microphone-lines"></i> <span><strong>National Conference Participant</strong> — Technical Paper Presentation (2026)</span></li>
-            <li><i class="fas fa-star"></i> <span><strong>Career Counselling & Industry Readiness</strong> — Elewayte (2025)</span></li>
-          </ul>
+          <div class="glass-card">
+            <h3 style="font-family:'Outfit',sans-serif; margin-bottom:22px;"><i class="fas fa-award" style="color:var(--pink)"></i> Achievements &amp; Certifications</h3>
+            <ul class="cert-ul">
+              <li><i class="fas fa-trophy"></i> <span><strong>University 4th Rank Holder in BCA</strong> — Bharathidasan University</span></li>
+              <li><i class="fas fa-certificate"></i> <span><strong>Java Full Stack Development</strong> — Chanakya Academy, Thanjavur (2026)</span></li>
+              <li><i class="fas fa-laptop-code"></i> <span><strong>Naan Mudhalvan Skill Development</strong> — Govt. of Tamil Nadu Initiative</span></li>
+              <li><i class="fas fa-microphone-lines"></i> <span><strong>National Conference Participant</strong> — Paper Presentation (2026)</span></li>
+              <li><i class="fas fa-star"></i> <span><strong>Career Counselling &amp; Industry Readiness</strong> — Elewayte (2025)</span></li>
+            </ul>
+          </div>
         </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+      <div class="container">
+        <h2 style="font-family:'Outfit',sans-serif; font-size:2rem; margin-bottom:8px;">Let's Build Something Great Together.</h2>
+        <p style="color:var(--muted);">Open to Software Development, Python, and Java Full Stack Internship opportunities.</p>
+        <div class="socials">
+          <a href="mailto:sanjithachandrasekaran13@gmail.com" class="soc-link"><i class="fas fa-envelope"></i> sanjithachandrasekaran13@gmail.com</a>
+          <a href="https://linkedin.com" target="_blank" class="soc-link"><i class="fab fa-linkedin"></i> LinkedIn</a>
+          <a href="https://github.com" target="_blank" class="soc-link"><i class="fab fa-github"></i> All GitHub Repos</a>
+        </div>
+        <div style="font-size:0.85rem; color:#64748b;">© 2026 Sanjitha Chandrasekaran • Crafted with Glassmorphism &amp; 3D Canvas.</div>
       </div>
-    </section>
+    </footer>
   </div>
 
   <!-- Modal -->
-  <div class="modal-overlay" id="modal" onclick="closeModal(event)">
-    <div class="modal-box">
-      <button class="close-modal" onclick="document.getElementById('modal').classList.remove('active')"><i class="fas fa-times"></i></button>
-      <h3 id="m-title">Project Title</h3>
-      <p id="m-desc" style="color:#cbd5e1; font-size:0.96rem;"></p>
+  <div class="modal-bg" id="modal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="modal-card">
+      <button class="close-btn" onclick="document.getElementById('modal').classList.remove('active')"><i class="fas fa-times"></i></button>
+      <h3 id="m-title" style="font-family:'Outfit',sans-serif; font-size:1.45rem; margin-bottom:10px;"></h3>
+      <p id="m-desc" style="color:#cbd5e1; font-size:0.95rem;"></p>
       <ul id="m-list"></ul>
-      <a id="m-link" href="#" target="_blank" class="btn btn-primary" style="padding:12px 24px; font-size:0.9rem;"><i class="fab fa-github"></i> Open Repository</a>
+      <a id="m-link" href="#" target="_blank" class="btn btn-primary" style="padding:12px 24px; font-size:0.9rem;"><i class="fab fa-github"></i> View Repository</a>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer id="contact">
-    <div class="container">
-      <h2>Let's Build Something Great Together.</h2>
-      <p>Actively looking for Software Development, Python, and Java Full Stack Internship opportunities.</p>
-      <div class="social-row">
-        <a href="mailto:sanjithachandrasekaran13@gmail.com" class="social-pill"><i class="fas fa-envelope"></i> sanjithachandrasekaran13@gmail.com</a>
-        <a href="https://linkedin.com" target="_blank" class="social-pill"><i class="fab fa-linkedin"></i> LinkedIn</a>
-        <a href="https://github.com" target="_blank" class="social-pill"><i class="fab fa-github"></i> GitHub</a>
-      </div>
-      <div class="copy">© 2026 Sanjitha Chandrasekaran • Crafted with Modern Web Technologies.</div>
-    </div>
-  </footer>
-
   <script>
-    // Typing Animation
-    const roles = [
-      "MCA Student at SASTRA University",
-      "Aspiring Software Developer",
-      "Python & Flask Web Developer",
-      "Java Full-Stack Enthusiast"
-    ];
-    let rIdx = 0, cIdx = 0, deleting = false;
-    const target = document.getElementById("typed-text");
+    // 1. 3D Starfield & Constellation Canvas
+    const canvas = document.getElementById("star-canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, stars = [], mouse = { x: null, y: null };
+    function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize); resize();
+    window.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
 
-    function typeLoop() {
-      const current = roles[rIdx];
-      target.textContent = deleting ? current.substring(0, cIdx--) : current.substring(0, cIdx++);
-      if (!deleting && cIdx > current.length) {
-        deleting = true;
-        setTimeout(typeLoop, 1600);
-        return;
-      }
-      if (deleting && cIdx < 0) {
-        deleting = false;
-        rIdx = (rIdx + 1) % roles.length;
-      }
-      setTimeout(typeLoop, deleting ? 45 : 85);
+    for (let i = 0; i < 80; i++) {
+      stars.push({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 0.6
+      });
     }
-    typeLoop();
-
-    // Modal Details
-    const projectData = {
-      qr: {
-        title: "Smart Attendance System (QR Attendance Pro)",
-        desc: "A full-stack Flask application built to replace manual roll calls with instant, tamper-proof QR code scanning.",
-        points: [
-          "Generates unique UUID-based QR codes dynamically for every student/session.",
-          "Role-based authentication separating Admin, Teacher, and Student workflows.",
-          "Prevents duplicate attendance entries and logs exact IST timestamps in SQLite.",
-          "Built with Python, Flask, Flask-SQLAlchemy, qrcode, and Glassmorphism UI."
-        ],
-        link: "https://github.com"
-      },
-      quiz: {
-        title: "Console-Based Java Quiz Application",
-        desc: "An interactive Java assessment tool designed to test programming concepts with instant scoring.",
-        points: [
-          "Uses Java Scanner class for clean user input handling and validation.",
-          "Structured conditional branching and loop-based question progression.",
-          "Tracks user responses and calculates final score summary automatically."
-        ],
-        link: "https://github.com"
-      },
-      emp: {
-        title: "Automating Employee Data",
-        desc: "A Python automation script created to streamline repetitive employee record management tasks.",
-        points: [
-          "Automates structured data formatting and record updates.",
-          "Reduces manual entry errors and speeds up administrative data handling."
-        ],
-        link: "https://github.com"
-      },
-      calc: {
-        title: "Responsive Web Calculator",
-        desc: "A sleek browser-based calculator supporting everyday arithmetic calculations.",
-        points: [
-          "Responsive grid button layout crafted with HTML5 and CSS3.",
-          "Real-time expression evaluation and error handling using JavaScript."
-        ],
-        link: "https://github.com"
+    function animateStars() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < stars.length; i++) {
+        let s = stars[i];
+        s.x += s.vx; s.y += s.vy;
+        if (s.x < 0 || s.x > w) s.vx *= -1;
+        if (s.y < 0 || s.y > h) s.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(196, 181, 253, 0.78)";
+        ctx.fill();
+        for (let j = i + 1; j < stars.length; j++) {
+          let s2 = stars[j];
+          let d = Math.hypot(s.x - s2.x, s.y - s2.y);
+          if (d < 120) {
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y); ctx.lineTo(s2.x, s2.y);
+            ctx.strokeStyle = `rgba(139, 92, 246, ${0.18 * (1 - d / 120)})`;
+            ctx.stroke();
+          }
+        }
+        if (mouse.x) {
+          let dm = Math.hypot(s.x - mouse.x, s.y - mouse.y);
+          if (dm < 155) {
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y); ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.38 * (1 - dm / 155)})`;
+            ctx.stroke();
+          }
+        }
       }
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    // 2. Intro Screen Typing Effect
+    const titles = ["MCA Student at SASTRA University", "Aspiring Software Developer", "Python & Flask Web Developer", "Java Full-Stack Enthusiast"];
+    let ti = 0, ci = 0, del = false;
+    const typedEl = document.getElementById("intro-typed");
+    function type() {
+      let cur = titles[ti];
+      typedEl.textContent = del ? cur.slice(0, ci--) : cur.slice(0, ci++);
+      if (!del && ci > cur.length) { del = true; setTimeout(type, 1500); return; }
+      if (del && ci < 0) { del = false; ti = (ti + 1) % titles.length; }
+      setTimeout(type, del ? 45 : 85);
+    }
+    type();
+
+    // 3. Enter Portfolio & Trigger Counters
+    let countersStarted = false;
+    function enterPortfolio() {
+      document.getElementById("intro-screen").classList.add("hide");
+      document.getElementById("main-portfolio").classList.add("visible");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!countersStarted) {
+        countersStarted = true;
+        startCounters();
+      }
+    }
+    function showIntro() {
+      document.getElementById("intro-screen").classList.remove("hide");
+    }
+
+    function startCounters() {
+      document.querySelectorAll(".counter").forEach(el => {
+        const target = parseFloat(el.dataset.target);
+        const dec = parseInt(el.dataset.decimals || "0");
+        const pre = el.dataset.prefix || "";
+        const suf = el.dataset.suffix || "";
+        let start = 0, steps = 55, inc = target / steps, count = 0;
+        const timer = setInterval(() => {
+          count++; start += inc;
+          if (count >= steps) { el.textContent = pre + target.toFixed(dec) + suf; clearInterval(timer); }
+          else { el.textContent = pre + start.toFixed(dec) + suf; }
+        }, 28);
+      });
+    }
+
+    // 4. 3D Tilt on Cards
+    document.querySelectorAll(".tilt").forEach(card => {
+      card.addEventListener("mousemove", e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-5px)`;
+      });
+      card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+    });
+
+    // 5. Modal Details
+    const info = {
+      qr: { title: "Smart Attendance System (QR Attendance Pro)", desc: "Full-stack Flask application automating student attendance with dynamic UUID QR codes.", pts: ["Dynamic UUID QR generation per user/session.", "Role-based portals for Admin, Teacher & Student.", "Prevents duplicate entries with IST timestamps in SQLite."], link: "https://github.com" },
+      quiz: { title: "Interactive Java Quiz System", desc: "Console-based Java assessment system with real-time scoring.", pts: ["Clean Scanner input handling and validation.", "Structured conditional flow and instant score calculation."], link: "https://github.com" },
+      emp: { title: "Automating Employee Data", desc: "Python utility to streamline employee data management.", pts: ["Automates structured formatting and record updates.", "Minimizes manual entry errors."], link: "https://github.com" },
+      calc: { title: "Responsive Web Calculator", desc: "Browser-based arithmetic calculator.", pts: ["Responsive grid layout using HTML5 & CSS3.", "Real-time expression evaluation in JavaScript."], link: "https://github.com" }
     };
-
-    function openModal(key) {
-      const data = projectData[key];
-      document.getElementById("m-title").textContent = data.title;
-      document.getElementById("m-desc").textContent = data.desc;
-      document.getElementById("m-link").href = data.link;
-      const ul = document.getElementById("m-list");
-      ul.innerHTML = data.points.map(p => `<li>${p}</li>`).join("");
+    function openModal(k) {
+      const d = info[k];
+      document.getElementById("m-title").textContent = d.title;
+      document.getElementById("m-desc").textContent = d.desc;
+      document.getElementById("m-link").href = d.link;
+      document.getElementById("m-list").innerHTML = d.pts.map(p => `<li>${p}</li>`).join("");
       document.getElementById("modal").classList.add("active");
-    }
-
-    function closeModal(e) {
-      if (e.target.id === "modal") {
-        document.getElementById("modal").classList.remove("active");
-      }
     }
   </script>
 </body>
